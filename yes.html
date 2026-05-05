@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --champagne: #F2E5C6;
+  --burgundy: #75162D;
+  --wine: #3B010B;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: var(--champagne);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Playfair Display', serif;
+}
+
+/* container */
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* GIF */
+.pic {
+  width: 180px;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 1s ease;
+
+  mix-blend-mode: multiply;
+}
+
+/* text */
+.text {
+  color: var(--wine);
+  font-size: 28px;
+  text-align: center;
+  max-width: 500px;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+</style>
+</head>
+
+<body>
+
+<div class="content">
+  
+  <img src="him.gif" class="pic">
+
+  <div class="text" id="message">
+    I Love You too Dishant!
+  </div>
+
+</div>
+
+<script>
+setTimeout(() => {
+  document.getElementById("message").style.opacity = 1;
+
+  const pic = document.querySelector(".pic");
+  pic.style.opacity = 1;
+  pic.style.transform = "scale(1)";
+}, 500);
+</script>
+
+</body>
+</html>

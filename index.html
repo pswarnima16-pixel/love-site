@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Are you angry/upset?</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+  --champagne: #F2E5C6;
+  --burgundy: #75162D;
+  --wine: #3B010B;
+}
+
+/* Page */
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--champagne);
+  font-family: 'Inter', sans-serif;
+}
+
+/* Box */
+.container {
+  width: 60vw;
+  max-width: 520px;
+  aspect-ratio: 1.7 / 1;
+  background: var(--burgundy);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5%;
+  box-sizing: border-box;
+}
+
+/* Question */
+h1 {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(20px, 2.5vw, 32px);
+  color: var(--champagne);
+}
+
+/* Buttons */
+.buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 8%;
+}
+
+button {
+  width: 48%;
+  padding: 14px 10px;
+  font-size: clamp(12px, 1.2vw, 14px);
+  border: none;
+  cursor: pointer;
+  background: var(--champagne);
+  color: var(--burgundy);
+  transition: transform 0.25s ease;
+}
+
+button:hover {
+  transform: scale(1.08);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1 id="questionText">Are you angry/upset?</h1>
+
+  <div class="buttons">
+    
+    <button id="noBtn" onclick="window.location.href='game.html'">
+      NO
+    </button>
+
+    <button id="yesBtn">
+      YES
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+    const question = document.getElementById("questionText");
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    
+    let state = sessionStorage.getItem("state");
+    
+    // 1st loss
+    if (state === "lostOnce") {
+      question.innerText = "still angry?";
+    }
+    
+    // 2nd loss (FINAL STAGE)
+    if (state === "lostTwice") {
+      question.innerText = "still dont wanna talk?";
+      noBtn.innerText = "fine! you won";
+    }
+    
+    // ✅ YES BUTTON LOGIC
+    yesBtn.onclick = function () {
+      if (state === "lostTwice") {
+        window.location.href = "final.html";   // FINAL PAGE
+      } else {
+        window.location.href = "game.html";    // GAME normally
+      }
+    };
+    
+    // ✅ NO BUTTON LOGIC (ALWAYS YES PAGE)
+    noBtn.onclick = function () {
+      window.location.href = "yes.html";
+    };
+</script>
+
+</body>
+</html>

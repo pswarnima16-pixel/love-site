@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>XO Game</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --champagne: #F2E5C6;
+  --burgundy: #75162D;
+  --wine: #3B010B;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: var(--champagne);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Inter', sans-serif;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  color: var(--wine);
+  text-align: center;
+  max-width: 500px;
+  margin-bottom: 40px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  gap: 10px;
+}
+
+.cell {
+  height: 100px;
+  background: var(--burgundy);
+  color: var(--champagne);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 40px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>
+ok fine! if you win against me you can breakup.
+</h1>
+
+<div class="board" id="board"></div>
+
+<script>
+const board = document.getElementById("board");
+let cells = ["","","","","","","","",""];
+let gameOver = false;
+
+// create board
+for (let i = 0; i < 9; i++) {
+  const cell = document.createElement("div");
+  cell.className = "cell";
+  cell.dataset.index = i;
+  cell.onclick = playerMove;
+  board.appendChild(cell);
+}
+
+// AI starts first
+computerFirstMove();
+
+function computerFirstMove() {
+  const openings = [4, 0, 2, 6, 8];
+  const move = openings[Math.floor(Math.random() * openings.length)];
+
+  cells[move] = "O";
+  document.querySelectorAll(".cell")[move].textContent = "O";
+}
+
+function playerMove(e) {
+  if (gameOver) return;
+
+  const i = e.target.dataset.index;
+  if (cells[i] !== "") return;
+
+  cells[i] = "X";
+  e.target.textContent = "X";
+
+  if (checkWin("X")) {
+    gameOver = true;
+    setTimeout(showLoseScreen, 500);
+    return;
+  }
+
+  if (!cells.includes("")) {
+    gameOver = true;
+    setTimeout(showLoseScreen, 500);
+    return;
+  }
+
+  setTimeout(computerMove, 300);
+}
+
+function computerMove() {
+  if (gameOver) return;
+
+  let move = findMove();
+
+  cells[move] = "O";
+  document.querySelectorAll(".cell")[move].textContent = "O";
+
+  if (checkWin("O")) {
+    gameOver = true;
+    setTimeout(showLoseScreen, 500);
+    return;
+  }
+
+  if (!cells.includes("")) {
+    gameOver = true;
+    setTimeout(showLoseScreen, 500);
+  }
+}
+
+function findMove() {
+
+  // WIN
+  for (let i = 0; i < 9; i++) {
+    if (cells[i] === "") {
+      cells[i] = "O";
+      if (checkWin("O")) {
+        cells[i] = "";
+        return i;
+      }
+      cells[i] = "";
+    }
+  }
+
+  // BLOCK
+  for (let i = 0; i < 9; i++) {
+    if (cells[i] === "") {
+      cells[i] = "X";
+      if (checkWin("X")) {
+        cells[i] = "";
+        return i;
+      }
+      cells[i] = "";
+    }
+  }
+
+  // CREATE FORK
+  let bestMove = null;
+  let maxThreat = -1;
+
+  for (let i = 0; i < 9; i++) {
+    if (cells[i] === "") {
+      cells[i] = "O";
+      let threats = countWinningMoves("O");
+      cells[i] = "";
+
+      if (threats > maxThreat) {
+        maxThreat = threats;
+        bestMove = i;
+      }
+    }
+  }
+
+  if (maxThreat >= 2) return bestMove;
+
+  // BLOCK FORK
+  for (let i = 0; i < 9; i++) {
+    if (cells[i] === "") {
+      cells[i] = "X";
+      if (countWinningMoves("X") >= 2) {
+        cells[i] = "";
+        return i;
+      }
+      cells[i] = "";
+    }
+  }
+
+  // PRESSURE
+  const order = [4,0,2,6,8,1,3,5,7];
+  for (let m of order) {
+    if (cells[m] === "") return m;
+  }
+
+  return 0;
+}
+
+function countWinningMoves(player) {
+  let count = 0;
+  for (let i = 0; i < 9; i++) {
+    if (cells[i] === "") {
+      cells[i] = player;
+      if (checkWin(player)) count++;
+      cells[i] = "";
+    }
+  }
+  return count;
+}
+
+function checkWin(p) {
+  const w = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return w.some(c => c.every(i => cells[i] === p));
+}
+
+// 💀 FINAL SCREEN + STATE SYSTEM
+function showLoseScreen() {
+  const overlay = document.createElement("div");
+
+  overlay.style.position = "fixed";
+  overlay.style.top = "0";
+  overlay.style.left = "0";
+  overlay.style.width = "100%";
+  overlay.style.height = "100%";
+  overlay.style.background = "#3B010B";
+  overlay.style.display = "flex";
+  overlay.style.justifyContent = "center";
+  overlay.style.alignItems = "center";
+  overlay.style.color = "#F2E5C6";
+  overlay.style.fontSize = "48px";
+  overlay.style.fontFamily = "Playfair Display, serif";
+  overlay.style.animation = "blink 0.8s infinite";
+  overlay.innerText = "YOU LOST!";
+
+  document.body.appendChild(overlay);
+
+  const style = document.createElement("style");
+  style.innerHTML = `
+    @keyframes blink {
+      0% {opacity:1;}
+      50% {opacity:0.2;}
+      100% {opacity:1;}
+    }
+  `;
+  document.head.appendChild(style);
+
+  setTimeout(() => {
+
+    let current = sessionStorage.getItem("state");
+
+    if (!current) {
+      sessionStorage.setItem("state", "lostOnce");
+    } else {
+      sessionStorage.setItem("state", "lostTwice");
+    }
+
+    window.location.href = "index.html";
+
+  }, 3000);
+}
+</script>
+
+</body>
+</html>
